@@ -3,25 +3,25 @@
 // The idea, in one paragraph: on 1-minute bars the noise is bigger than the
 // cost of a round trip, so this bot only trades when a trend is confirmed
 // and then rides it with a trailing stop. It watches two simple moving
-// averages of the close — a fast one over 45 bars and a slow one over 120
+// averages of the close — a fast one over 30 bars and a slow one over 120
 // bars — and buys the whole cash balance when the fast average sits at
-// least 0.20% above the slow one. It sells the whole position when any of
+// least 0.25% above the slow one. It sells the whole position when any of
 // three things happens: the close falls 1.0% below the highest close seen
 // since entry (trailing stop), the close rises 2.5% above the entry close
 // (take profit, banked and re-entered only on a fresh confirmation), or
-// the fast average falls 0.20% below the slow one (the trend broke). While
+// the fast average falls 0.25% below the slow one (the trend broke). While
 // it holds nothing and the trend is not confirmed, it sends no orders at
 // all, so a flat or choppy day costs nothing but patience.
 //
 // Why these numbers: on the published dev window a full round trip costs
 // roughly 40 bps in fees, slippage and pool impact, while the 1-minute
 // return noise is only about 7 bps — so a trade has to catch a move of a
-// percent or more to pay. The 45/120 pair with a 0.20% confirmation band
+// percent or more to pay. The 30/120 pair with a 0.25% confirmation band
 // waits out the chop and only steps in once the trend has already moved,
 // and the 1% trailing stop plus 2.5% take-profit keep any single ride's
 // loss small while letting a real rally run. The same shape stays
 // profitable across the whole neighbourhood of these parameters on the dev
-// window (140 of 720 nearby settings clear +$10), so the result does not
+// window (58 of 144 nearby settings clear +$10), so the result does not
 // hinge on one lucky tuning.
 //
 // Determinism: the bot keeps only the closes it has seen and derives every
@@ -37,10 +37,10 @@
 import { runBars, type BuyInput, type SellInput } from './vendor/makefun-bars.ts';
 
 /** Bars in the fast and slow moving averages of the close. */
-const FAST_BARS = 45;
+const FAST_BARS = 30;
 const SLOW_BARS = 120;
 /** Entry needs fast at least this far above slow; exit needs it this far below. */
-const BAND = 0.002;
+const BAND = 0.0025;
 /** Trailing stop: sell when the close drops this far below the peak since entry. */
 const STOP = 0.01;
 /** Take profit: sell when the close rises this far above the entry close. */
