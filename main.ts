@@ -66,9 +66,12 @@ function movingAverage(span: number): number {
 }
 
 await runBars({
-  onBatch(state) {
+  onBatch(state, batch) {
     // Warm-up batches cannot trade: any order decided on one is rejected.
     if (state.warmingUp) return [];
+    // A batch with no fresh bar for the symbol (a gap minute) adds nothing
+    // to the averages: the stale close must not count twice.
+    if (!batch.bars.some((bar) => bar.symbol === SYMBOL)) return [];
     const closeRaw = state.close(SYMBOL);
     if (closeRaw === null) return [];
     const close = Number(closeRaw) / 100000;
